@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NNRG Feedback Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #12181f;
+    --panel-2: #161d26;
+    --line: #232b35;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --cyan: #2dd4ee;
+    --cyan-dim: #163944;
+    --amber: #ffb020;
+    --green: #3fb950;
+    --red: #f85149;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(45,212,238,0.07), transparent),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 16px;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .window{
+    width:100%;
+    max-width:620px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.6);
+  }
+  .titlebar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 16px;
+    background:var(--panel-2);
+    border-bottom:1px solid var(--line);
+  }
+  .dot{width:11px;height:11px;border-radius:50%;}
+  .dot.r{background:#ff5f56;}
+  .dot.y{background:#ffbd2e;}
+  .dot.g{background:#27c93f;}
+  .titlebar span.path{
+    margin-left:10px;
+    color:var(--muted);
+    font-size:12.5px;
+    letter-spacing:0.2px;
+  }
+  .content{padding:32px 28px 28px;}
+  .eyebrow{
+    color:var(--cyan);
+    font-size:12.5px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+  h1{
+    margin:0 0 4px;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:-0.3px;
+  }
+  .caret{
+    display:inline-block;
+    width:9px;height:20px;
+    background:var(--cyan);
+    margin-left:6px;
+    vertical-align:-3px;
+    animation:blink 1.1s step-end infinite;
+  }
+  @keyframes blink{50%{opacity:0;}}
+  .sub{color:var(--muted); font-size:14px; margin:0 0 26px;}
+  .progress{display:flex; gap:6px; margin-bottom:26px;}
+  .progress .seg{height:4px; flex:1; background:var(--line); border-radius:2px; overflow:hidden;}
+  .progress .seg.done{background:var(--cyan);}
+  .subject-row{
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .subject-row:last-of-type{border-bottom:none;}
+  .subject-head{
+    display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;
+  }
+  .subject-name{font-weight:600; font-size:15px;}
+  .subject-tag{
+    font-size:11px; color:var(--muted); font-family:'JetBrains Mono', monospace;
+  }
+  .rating{display:flex; gap:8px;}
+  .rating button{
+    flex:1;
+    height:42px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--muted);
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .rating button:hover{border-color:var(--cyan); color:var(--text);}
+  .rating button.active{
+    background:var(--cyan-dim);
+    border-color:var(--cyan);
+    color:var(--cyan);
+  }
+  .scale-labels{display:flex; justify-content:space-between; margin-top:6px; font-size:11px; color:var(--muted);}
+  .field{margin-bottom:18px;}
+  .field label{
+    display:block; font-size:13px; color:var(--muted); margin-bottom:7px; font-family:'JetBrains Mono', monospace;
+  }
+  .field input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:14.5px;
+    font-family:'Inter', sans-serif;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  .field input:focus{border-color:var(--cyan);}
+  .field .err{color:var(--red); font-size:12px; margin-top:6px; display:none;}
+  .actions{display:flex; justify-content:space-between; align-items:center; margin-top:28px; gap:12px;}
+  .btn{
+    padding:12px 22px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:14.5px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:all .15s ease;
+  }
+  .btn-primary{
+    background:var(--cyan);
+    color:#04202a;
+    margin-left:auto;
+  }
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:disabled{
+    background:var(--panel-2);
+    color:var(--muted);
+    cursor:not-allowed;
+    border:1px solid var(--line);
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{color:var(--text); border-color:var(--cyan);}
+  .hint{font-size:12px; color:var(--muted); margin-top:10px;}
+  .hidden{display:none !important;}
+  .thankyou{text-align:center; padding:20px 0 6px;}
+  .thankyou .big{font-size:44px; margin-bottom:6px;}
+  .thankyou h2{margin:0 0 8px; font-size:20px;}
+  .thankyou p{color:var(--muted); font-size:14px; margin:0 0 24px;}
+  .footer-link{
+    text-align:center; margin-top:18px;
+  }
+  .footer-link a{
+    color:var(--muted);
+    font-size:12px;
+    font-family:'JetBrains Mono', monospace;
+    text-decoration:none;
+    border-bottom:1px dotted var(--line);
+    cursor:pointer;
+  }
+  .footer-link a:hover{color:var(--cyan); border-color:var(--cyan);}
+
+  /* Admin overlay */
+  .overlay{
+    position:fixed; inset:0; background:rgba(4,8,12,0.75);
+    display:flex; align-items:center; justify-content:center;
+    padding:20px; z-index:50;
+  }
+  .admin-modal{
+    width:100%; max-width:420px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:26px 24px;
+  }
+  .admin-modal h3{margin:0 0 4px; font-size:17px;}
+  .admin-modal .sub{margin-bottom:20px;}
+  .admin-panel{
+    width:100%; max-width:920px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:0; max-height:88vh; display:flex; flex-direction:column; overflow:hidden;
+  }
+  .admin-header{
+    padding:18px 22px; border-bottom:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .admin-header h3{margin:0; font-size:16px;}
+  .admin-body{padding:16px 22px; overflow:auto;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{
+    text-align:left; color:var(--muted); font-family:'JetBrains Mono', monospace;
+    font-weight:500; font-size:11px; letter-spacing:0.5px; text-transform:uppercase;
+    padding:8px 10px; border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:var(--panel);
+  }
+  td{padding:10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  .pill{
+    display:inline-block; padding:2px 8px; border-radius:20px;
+    background:var(--cyan-dim); color:var(--cyan); font-family:'JetBrains Mono', monospace; font-size:11.5px;
+  }
+  .empty-state{color:var(--muted); font-size:13.5px; text-align:center; padding:40px 0;}
+  .close-x{
+    background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer; line-height:1;
+  }
+  .close-x:hover{color:var(--text);}
+</style>
+</head>
+<body>
+
+<div class="window" id="mainWindow">
+  <div class="titlebar">
+    <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+    <span class="path mono">nnrg-feedback — zsh</span>
+  </div>
+  <div class="content">
+    <p class="eyebrow mono">NNRG · Student Feedback</p>
+    <h1>Feedback Form<span class="caret"></span></h1>
+    <p class="sub">Rate each subject, then tell us who you are.</p>
+
+    <div class="progress">
+      <div class="seg done" id="seg1"></div>
+      <div class="seg" id="seg2"></div>
+    </div>
+
+    <!-- STEP 1: RATINGS -->
+    <div id="step1">
+      <div id="subjectsContainer"></div>
+      <div class="hint" id="ratingHint">Rate all three subjects to continue.</div>
+      <div class="actions">
+        <div></div>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: STUDENT DETAILS -->
+    <div id="step2" class="hidden">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="fUsername" placeholder="e.g. rahul_2027">
+        <div class="err" id="errUsername">Please enter your username.</div>
+      </div>
+      <div class="field">
+        <label>Mobile Number</label>
+        <input type="tel" id="fMobile" placeholder="10-digit mobile number">
+        <div class="err" id="errMobile">Please enter a valid 10-digit mobile number.</div>
+      </div>
+      <div class="field">
+        <label>Email ID</label>
+        <input type="email" id="fEmail" placeholder="you@example.com">
+        <div class="err" id="errEmail">Please enter a valid email address.</div>
+      </div>
+      <div class="field">
+        <label>Location</label>
+        <input type="text" id="fLocation" placeholder="e.g. Hyderabad">
+        <div class="err" id="errLocation">Please enter your location.</div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="backBtn">← Back</button>
+        <button class="btn btn-primary" id="submitBtn">Submit</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: THANK YOU -->
+    <div id="step3" class="hidden">
+      <div class="thankyou">
+        <div class="big">✅</div>
+        <h2>Thanks for your feedback!</h2>
+        <p>Your response has been recorded.</p>
+        <button class="btn btn-primary" id="newResponseBtn" style="margin:0 auto; display:inline-block;">Submit another response</button>
+      </div>
+    </div>
+
+    <div class="footer-link"><a id="adminLink">Admin</a></div>
+  </div>
+</div>
+
+<!-- Admin login overlay -->
+<div class="overlay hidden" id="loginOverlay">
+  <div class="admin-modal">
+    <h3 class="mono">Admin Login</h3>
+    <p class="sub">Enter your credentials to view submissions.</p>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="adminUser">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="adminPass">
+      <div class="err" id="loginErr" style="display:none;">Incorrect username or password.</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="cancelLoginBtn">Cancel</button>
+      <button class="btn btn-primary" id="loginBtn">Log in</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin panel overlay -->
+<div class="overlay hidden" id="adminOverlay">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h3 class="mono">Submissions <span class="pill" id="countPill">0</span></h3>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn btn-ghost" id="exportBtn" style="padding:8px 14px; font-size:13px;">Export CSV</button>
+        <button class="close-x" id="closeAdminBtn">✕</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <div id="tableWrap"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUBJECTS = [
+    {id:'cybersecurity', name:'Cybersecurity'},
+    {id:'websecurity', name:'Web Security'},
+    {id:'devops', name:'DevOps'}
+  ];
+
+  // Change these to whatever you like — this is a client-side gate, not
+  // a real authentication system, so don't reuse a sensitive password here.
+  const ADMIN_USERNAME = 'nnrg_admin';
+  const ADMIN_PASSWORD = 'NNRG@2026';
+
+  const ratings = {};
+
+  const subjectsContainer = document.getElementById('subjectsContainer');
+  SUBJECTS.forEach(subj => {
+    const row = document.createElement('div');
+    row.className = 'subject-row';
+    row.innerHTML = `
+      <div class="subject-head">
+        <span class="subject-name">${subj.name}</span>
+        <span class="subject-tag mono">1 – 5</span>
+      </div>
+      <div class="rating" data-subject="${subj.id}">
+        ${[1,2,3,4,5].map(n => `<button type="button" data-value="${n}">${n}</button>`).join('')}
+      </div>
+      <div class="scale-labels"><span>Poor</span><span>Excellent</span></div>
+    `;
+    subjectsContainer.appendChild(row);
+  });
+
+  subjectsContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-value]');
+    if (!btn) return;
+    const group = btn.closest('.rating');
+    const subjectId = group.dataset.subject;
+    const value = parseInt(btn.dataset.value, 10);
+    ratings[subjectId] = value;
+    [...group.querySelectorAll('button')].forEach(b => b.classList.toggle('active', b === btn));
+    checkStep1Complete();
+  });
+
+  function checkStep1Complete(){
+    const complete = SUBJECTS.every(s => ratings[s.id]);
+    document.getElementById('nextBtn').disabled = !complete;
+    document.getElementById('ratingHint').style.display = complete ? 'none' : 'block';
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('seg2').classList.add('done');
+  });
+
+  document.getElementById('backBtn').addEventListener('click', () => {
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('seg2').classList.remove('done');
+  });
+
+  function validateField(id, errId, testFn){
+    const val = document.getElementById(id).value.trim();
+    const ok = testFn(val);
+    document.getElementById(errId).style.display = ok ? 'none' : 'block';
+    document.getElementById(id).style.borderColor = ok ? 'var(--line)' : 'var(--red)';
+    return ok;
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', async () => {
+    const okUsername = validateField('fUsername', 'errUsername', v => v.length > 0);
+    const okMobile = validateField('fMobile', 'errMobile', v => /^[0-9]{10}$/.test(v));
+    const okEmail = validateField('fEmail', 'errEmail', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+    const okLocation = validateField('fLocation', 'errLocation', v => v.length > 0);
+
+    if (!(okUsername && okMobile && okEmail && okLocation)) return;
+
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    const entry = {
+      username: document.getElementById('fUsername').value.trim(),
+      mobile: document.getElementById('fMobile').value.trim(),
+      email: document.getElementById('fEmail').value.trim(),
+      location: document.getElementById('fLocation').value.trim(),
+      ratings: { ...ratings },
+      submittedAt: new Date().toISOString()
+    };
+
+    const key = `submissions:${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+
+    try {
+      await window.storage.set(key, JSON.stringify(entry), true);
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step3').classList.remove('hidden');
+    } catch (err) {
+      console.error('Storage error:', err);
+      alert('Something went wrong saving your response. Please try again.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit';
+    }
+  });
+
+  document.getElementById('newResponseBtn').addEventListener('click', () => {
+    Object.keys(ratings).forEach(k => delete ratings[k]);
+    document.querySelectorAll('.rating button.active').forEach(b => b.classList.remove('active'));
+    ['fUsername','fMobile','fEmail','fLocation'].forEach(id => {
+      document.getElementById(id).value = '';
+      document.getElementById(id).style.borderColor = 'var(--line)';
+    });
+    document.getElementById('step3').classList.add('hidden');
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('seg2').classList.remove('done');
+    checkStep1Complete();
+  });
+
+  // ---- Admin flow ----
+  const loginOverlay = document.getElementById('loginOverlay');
+  const adminOverlay = document.getElementById('adminOverlay');
+
+  document.getElementById('adminLink').addEventListener('click', () => {
+    loginOverlay.classList.remove('hidden');
+  });
+  document.getElementById('cancelLoginBtn').addEventListener('click', () => {
+    loginOverlay.classList.add('hidden');
+    document.getElementById('adminUser').value = '';
+    document.getElementById('adminPass').value = '';
+    document.getElementById('loginErr').style.display = 'none';
+  });
+  document.getElementById('closeAdminBtn').addEventListener('click', () => {
+    adminOverlay.classList.add('hidden');
+  });
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const user = document.getElementById('adminUser').value.trim();
+    const pass = document.getElementById('adminPass').value;
+    if (user === ADMIN_USERNAME && pass === ADMIN_PASSWORD) {
+      document.getElementById('loginErr').style.display = 'none';
+      loginOverlay.classList.add('hidden');
+      document.getElementById('adminUser').value = '';
+      document.getElementById('adminPass').value = '';
+      await loadSubmissions();
+      adminOverlay.classList.remove('hidden');
+    } else {
+      document.getElementById('loginErr').style.display = 'block';
+    }
+  });
+
+  let currentSubmissions = [];
+
+  async function loadSubmissions(){
+    const tableWrap = document.getElementById('tableWrap');
+    tableWrap.innerHTML = '<div class="empty-state">Loading…</div>';
+    try {
+      const list = await window.storage.list('submissions:', true);
+      const keys = (list && list.keys) ? list.keys : [];
+      const entries = [];
+      for (const k of keys) {
+        try {
+          const res = await window.storage.get(k, true);
+          if (res && res.value) entries.push(JSON.parse(res.value));
+        } catch (e) { /* skip unreadable entry */ }
+      }
+      entries.sort((a,b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+      currentSubmissions = entries;
+      renderTable(entries);
+    } catch (err) {
+      tableWrap.innerHTML = '<div class="empty-state">Could not load submissions.</div>';
+    }
+  }
+
+  function renderTable(entries){
+    document.getElementById('countPill').textContent = entries.length;
+    const tableWrap = document.getElementById('tableWrap');
+    if (entries.length === 0) {
+      tableWrap.innerHTML = '<div class="empty-state">No submissions yet.</div>';
+      return;
+    }
+    const rows = entries.map(e => `
+      <tr>
+        <td>${escapeHtml(e.username || '')}</td>
+        <td>${escapeHtml(e.mobile || '')}</td>
+        <td>${escapeHtml(e.email || '')}</td>
+        <td>${escapeHtml(e.location || '')}</td>
+        <td>${e.ratings?.cybersecurity ?? '-'}</td>
+        <td>${e.ratings?.websecurity ?? '-'}</td>
+        <td>${e.ratings?.devops ?? '-'}</td>
+        <td>${e.submittedAt ? new Date(e.submittedAt).toLocaleString() : ''}</td>
+      </tr>
+    `).join('');
+    tableWrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th><th>Mobile</th><th>Email</th><th>Location</th>
+            <th>Cyber</th><th>Web Sec</th><th>DevOps</th><th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function escapeHtml(str){
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    if (!currentSubmissions.length) return;
+    const header = ['Username','Mobile','Email','Location','Cybersecurity','WebSecurity','DevOps','SubmittedAt'];
+    const rows = currentSubmissions.map(e => [
+      e.username, e.mobile, e.email, e.location,
+      e.ratings?.cybersecurity ?? '', e.ratings?.websecurity ?? '', e.ratings?.devops ?? '',
+      e.submittedAt
+    ]);
+    const csv = [header, ...rows]
+      .map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nnrg_feedback_submissions.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>
